@@ -1,0 +1,16 @@
+# Output video & caption hasil potongan
+hasil/
+*.mp4
+*.m4a
+*.webm
+*.part
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+Thumbs.db
+.DS_Store
