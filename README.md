@@ -29,12 +29,28 @@ Atau jalankan `potong.bat` lalu tempel linknya saat diminta.
 python auto_cut.py "https://www.youtube.com/watch?v=XXXX"
 ```
 
+### Menu pilihan durasi
+
+Kalau dijalankan tanpa `-m` atau `-n`, akan muncul menu untuk memilih durasi
+tiap potongan:
+
+```
+Pilih durasi tiap potongan:
+  1) 9 menit
+  2) 18 menit
+  3) 27 menit
+  4) Lain (ketik sendiri)
+Pilihan [1-4] (default 1):
+```
+
+Contoh: video 1 jam + pilih **18 menit** → jadi 4 bagian (18+18+18+6 → dibagi rata).
+
 ## Opsi
 
 | Opsi | Fungsi | Default |
 |------|--------|---------|
 | `-o, --output` | Folder output utama | `./hasil` |
-| `-m, --minutes` | Durasi tiap bagian (menit) | `30` |
+| `-m, --minutes` | Durasi tiap bagian (menit) | tampil menu |
 | `-n, --parts` | Jumlah bagian (paksa, abaikan `-m`) | otomatis |
 | `--accurate` | Potongan presisi per detik (re-encode, lebih lambat) | mati |
 | `--no-caption` | Matikan pembuatan caption + hashtag | caption aktif |

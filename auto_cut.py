@@ -261,6 +261,36 @@ def split_video(
     return outputs
 
 
+# Pilihan durasi cepat (menit) yang ditawarkan di menu
+DURASI_PRESET = [9, 18, 27]
+
+
+def pilih_durasi() -> float:
+    """Tampilkan menu pilihan durasi tiap potongan. Kembalikan durasi (menit)."""
+    print("\nPilih durasi tiap potongan:")
+    for i, d in enumerate(DURASI_PRESET, start=1):
+        print(f"  {i}) {d} menit")
+    print(f"  {len(DURASI_PRESET) + 1}) Lain (ketik sendiri)")
+
+    while True:
+        pilihan = input(f"Pilihan [1-{len(DURASI_PRESET) + 1}] (default 1): ").strip()
+        if pilihan == "":
+            return float(DURASI_PRESET[0])
+        if pilihan.isdigit():
+            n = int(pilihan)
+            if 1 <= n <= len(DURASI_PRESET):
+                return float(DURASI_PRESET[n - 1])
+            if n == len(DURASI_PRESET) + 1:
+                custom = input("Ketik durasi dalam menit: ").strip()
+                try:
+                    val = float(custom.replace(",", "."))
+                    if val > 0:
+                        return val
+                except ValueError:
+                    pass
+        print("  Pilihan tidak valid, coba lagi.")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Download video YouTube dan potong otomatis jadi beberapa bagian."
@@ -271,8 +301,9 @@ def main():
         help="Folder output utama (default: ./hasil)",
     )
     parser.add_argument(
-        "-m", "--minutes", type=float, default=30.0,
-        help="Durasi tiap bagian dalam menit (default: 30)",
+        "-m", "--minutes", type=float, default=None,
+        help="Durasi tiap bagian dalam menit (mis. 9, 18, 27). "
+             "Kalau tidak diisi, akan muncul menu pilihan.",
     )
     parser.add_argument(
         "-n", "--parts", type=int, default=None,
@@ -294,12 +325,22 @@ def main():
 
     output_dir = Path(args.output).resolve()
 
+    # Tentukan durasi tiap potongan
+    part_minutes = args.minutes
+    if args.parts is None and part_minutes is None:
+        if sys.stdin.isatty():
+            part_minutes = pilih_durasi()   # tampilkan menu interaktif
+        else:
+            part_minutes = float(DURASI_PRESET[0])  # non-interaktif: pakai 9 menit
+    elif part_minutes is None:
+        part_minutes = float(DURASI_PRESET[0])
+
     try:
         file_path, info = download_video(args.url, output_dir)
         title = info.get("title", "video")
         parts = split_video(
             file_path, title, output_dir,
-            part_minutes=args.minutes, num_parts=args.parts,
+            part_minutes=part_minutes, num_parts=args.parts,
             accurate=args.accurate,
         )
         if not args.no_caption:
